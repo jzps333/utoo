@@ -1,8 +1,14 @@
 import semver from "semver";
 
-export function useWorkerThreads(): boolean {
-  const WORKER_THREADS_SAFE_RANGE = ">=24.13.1 <25.0.0 || >=25.4.0";
-  return semver.satisfies(process.version, WORKER_THREADS_SAFE_RANGE, {
-    includePrerelease: true,
-  });
+// Node #65967 fixed a teardown crash with live Node-API threadsafe functions.
+// Keep the existing process fallback for older versions and explicit overrides
+// at the call sites.
+export function useWorkerThreads(version = process.versions.node): boolean {
+  return semver.satisfies(
+    version,
+    ">=26.14.0 <27.0.0-0 || >=27.0.0-alpha.0.1.0",
+    {
+      includePrerelease: true,
+    },
+  );
 }
